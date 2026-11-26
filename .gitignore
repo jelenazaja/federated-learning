@@ -1,23 +1,23 @@
 # Dependecies
-    node_modules/
+node_modules/
 
 # Environment Variables
-    .env
-    .env.local
+.env
+.env.local
 
 # Build files
-    dist/
-    build/
+dist/
+build/
 
 # macOS
-    .DS_Store   
+.DS_Store   
 
 # IDE
-    .idea/
-    *.sublime-project
-    *.sublime-workspace
-    .vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.vscode/
 
 # Logs
-    *.log
+*.log
 
