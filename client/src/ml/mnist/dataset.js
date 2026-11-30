@@ -17,6 +17,7 @@
 
 import * as tf from '@tensorflow/tfjs';
 
+/*
 import { 
     IMAGE_HEIGHT,
     IMAGE_WIDTH,
@@ -27,6 +28,18 @@ import {
     LABELS_PATH,
     IMAGES_PATH,
 } from '../../config/mnist.config';
+ */
+
+import { 
+    IMAGE_HEIGHT,
+    IMAGE_WIDTH,
+    IMAGE_SIZE,
+    NUM_CLASSES,
+    NUM_DATASET_ELEMENTS,
+    NUM_TRAIN_ELEMENTS,
+    LABELS_PATH,
+    IMAGES_PATH,
+} from '../../../../shared/config/mnist.config.js';
 
 /**
  * A class that fetches the sprited MNIST dataset and provide data as

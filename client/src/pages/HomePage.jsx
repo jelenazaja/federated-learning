@@ -1,7 +1,7 @@
 import ServerStatus from "../components/ServerStatus.jsx";
 
 function HomePage() {
-
+  
     return (
         <>
             <div>

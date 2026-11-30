@@ -1,4 +1,4 @@
-import { BATCH_SIZE } from "../../config/training.config"
+import { BATCH_SIZE } from "../../../../shared/config/training.config.js"
 
 export const evaluateModel = async (model, xs, labels) => {
 

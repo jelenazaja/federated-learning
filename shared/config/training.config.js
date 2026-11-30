@@ -6,6 +6,7 @@ export const PADDING = "valid";
 export const POOL_SIZE = 2;
 export const POOL_STRIDES = 2;
 export const HIDDEN_UNITS = 64;
+
 export const LEARNING_RATE = 0.01;
 export const BATCH_SIZE = 32;
 export const LOCAL_EPOCHS = 2;

@@ -1,4 +1,4 @@
-import { BATCH_SIZE, LOCAL_EPOCHS } from "../../config/training.config"
+import { BATCH_SIZE, LOCAL_EPOCHS } from "../../../../shared/config/training.config.js"
 
 
 export const trainModel =  async (model, xs, labels, options = {}) => {
