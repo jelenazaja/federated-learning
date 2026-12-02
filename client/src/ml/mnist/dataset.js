@@ -39,6 +39,7 @@ import {
     NUM_TRAIN_ELEMENTS,
     LABELS_PATH,
     IMAGES_PATH,
+    IMAGE_CHANNELS
 } from '../../../../shared/config/mnist.config.js';
 
 /**
@@ -153,5 +154,26 @@ export class MnistData {
       labels = labels.slice([0, 0], [numExamples, NUM_CLASSES]);
     }
     return {xs, labels};
+  }
+
+  //dodano
+  getClientData(indices){
+    const numSamples = indices.length;
+    const images = new Float32Array(numSamples * IMAGE_SIZE);
+    const labels = new Uint8Array(numSamples * NUM_CLASSES);
+
+    for(let i = 0; i < numSamples; i++){
+        const sourceIndex = indices[i];
+        const image = this.trainImages.subarray(sourceIndex * IMAGE_SIZE, (sourceIndex + 1) * IMAGE_SIZE);
+        images.set(image, i * IMAGE_SIZE);
+
+        const label = this.trainLabels.subarray(sourceIndex * NUM_CLASSES, (sourceIndex + 1) * NUM_CLASSES);
+        labels.set(label, i * NUM_CLASSES);
+    }
+
+    const xs = tf.tensor4d(images, [numSamples, IMAGE_HEIGHT, IMAGE_WIDTH, IMAGE_CHANNELS]);
+    const labelsTensor = tf.tensor2d(labels, [numSamples, NUM_CLASSES]);
+
+    return { xs, labels: labelsTensor };
   }
 }
