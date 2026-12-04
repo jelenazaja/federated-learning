@@ -1,4 +1,4 @@
-import { initializeExperiment, getGlobalModel, getExperimentStatus } from '../services/federated.service.js';
+import { initializeExperiment, getGlobalModel, getExperimentStatus, submitClientUpdate } from '../services/federated.service.js';
 
 export const initialize = (req, res) => {
     try {
@@ -23,6 +23,16 @@ export const status = (req, res) => {
     try {
         const status = getExperimentStatus();
         return res.status(200).json(status);
+    } catch (error) {
+        return res.status(400).json({ error: error.message });
+    }
+}
+
+export const clientUpdate = (req, res) => {
+    try {
+        const update = req.body;
+        const result = submitClientUpdate(update);
+        return res.status(200).json(result);
     } catch (error) {
         return res.status(400).json({ error: error.message });
     }

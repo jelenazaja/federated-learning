@@ -40,3 +40,21 @@ export const getExperimentStatus = async () => {
 
     return data;
 }
+
+export const submitClientUpdate = async (update) => {
+    const response = await fetch(`${API_URL}/federated/client-update`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(update)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error);
+    }
+
+    return data;
+}

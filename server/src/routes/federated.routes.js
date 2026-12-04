@@ -1,5 +1,5 @@
 import express from 'express';
-import { initialize, globalModel, status } from '../controllers/federated.controller.js';
+import { initialize, globalModel, status, clientUpdate } from '../controllers/federated.controller.js';
 
 const federatedRouter = express.Router();
 
@@ -11,5 +11,8 @@ federatedRouter.get('/global-model', globalModel);
 
 // GET / status
 federatedRouter.get('/status', status);
+
+//POST / client update
+federatedRouter.post('/client-update', clientUpdate);
 
 export default federatedRouter;
