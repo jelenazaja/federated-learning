@@ -37,14 +37,14 @@ export const trainLocalModel = async (globalWeights, clientData, config, onEpoch
         const trainingHistory = await trainModel(model, clientData.xs, clientData.labels, { epochs: config.localEpochs, batchSize: config.batchSize, onEpochEnd });
         const endTime = performance.now();
 
-        const trainingTime = (endTime - startTime) / 1000; 
+        const trainingDuration = (endTime - startTime) / 1000; 
 
         const weights = serializeWeights(model);
 
         return {
             weights,
             numSamples: clientData.numSamples,
-            trainingTime,
+            trainingDuration,
             trainingHistory
         }
     }finally{

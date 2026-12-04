@@ -1,6 +1,19 @@
 import { NavLink } from "react-router-dom";
+import { useRef } from "react";
 
 function Navbar() {
+
+    const clientWindows = useRef({});
+
+    const openClient = (clientId) => {
+        const existingWindow = clientWindows.current[clientId];
+        if (existingWindow && !existingWindow.closed) {
+            existingWindow.focus();
+        } else {
+            const newWindow = window.open(`/client/${clientId}`, `client${clientId}`);
+            clientWindows.current[clientId] = newWindow;
+        }
+    }
 
     return (
         <>
@@ -8,9 +21,9 @@ function Navbar() {
                 <NavLink to="/">Home</NavLink>
                 <NavLink to="/dashboard">Dashboard</NavLink>
                 <NavLink to="/experiments">Experiments</NavLink>
-                <NavLink to="/client/0" target="_blank"> Client 0 </NavLink>
-                <NavLink to="/client/1" target="_blank"> Client 1 </NavLink>
-                <NavLink to="/client/2" target="_blank">  Client 2 </NavLink>
+                <button onClick={() => openClient(1)}> Client 1 </button>
+                <button onClick={() => openClient(2)}> Client 2 </button>
+                <button onClick={() => openClient(3)}> Client 3 </button>
             </nav>        
         </>
 

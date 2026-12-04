@@ -1,8 +1,9 @@
 import { useParams } from 'react-router-dom'
 import { useState } from 'react'
 import { useRef } from 'react'
-import { getExperimentStatus, getGlobalModel, submitClientUpdate } from '../services/federatedApi.js';
-import { prepareClientData, trainLocalModel} from '../ml/federated/localTraining.js';
+import { getExperimentStatus } from '../services/federatedApi.js';
+import { prepareClientData } from '../ml/federated/localTraining.js';
+import  { runTrainingLoop } from '../ml/federated/trainingLoop.js';
 
 function ClientPage() {
     const { clientId } = useParams();
@@ -10,20 +11,53 @@ function ClientPage() {
 
     const [status, setStatus] = useState('idle');
     const [config, setConfig] = useState(null);
+
     const [numSamples, setNumSamples] = useState(0);
     const [currentRound, setCurrentRound] = useState(0);
     const [distribution, setDistribution] = useState(null);
+
     const [error, setError] = useState(null);
+    const [isRunning, setIsRunning] = useState(false);
+
     const [currentEpoch, setCurrentEpoch] = useState(0);
     const [loss, setLoss] = useState(null);
     const [accuracy, setAccuracy] = useState(null);
-
+    
     const clientDataRef = useRef(null);
+    const busyRef = useRef(null);
+
+    const callbacks = {
+        onStatusChange: (status) => {
+            setStatus(status);
+        },
+
+        onRoundChange: (round) => {
+            setCurrentRound(round);
+            setCurrentEpoch(0);
+            setLoss(null);
+            setAccuracy(null);
+        },
+
+        onEpochEnd: (epoch, logs) => {
+            setCurrentEpoch(epoch + 1);
+            setLoss(logs.loss);
+            setAccuracy(logs.acc ?? logs.accuracy);
+        },
+
+        onError: setError
+    }
 
     const initializeClient = async () => {
 
+        if(busyRef.current){
+            return;
+        }
+
+        busyRef.current = true;
+
         try {
             setStatus('initializing');
+            setError(null);
 
             console.log(`Initializing client ${id}...`);
 
@@ -35,17 +69,25 @@ function ClientPage() {
 
             const config = experiment.config;
 
-            if(!Number.isInteger(id) || id < 0 || id >= config.numberOfClients){ //0 ILI 1?
+            if(!Number.isInteger(id) || id < 1 || id >= config.numberOfClients){ 
                 throw new Error('Invalid client ID');
             }
 
             const clientData = await prepareClientData(id, config);
+
+            clientDataRef.current?.xs.dispose();
+            clientDataRef.current?.labels.dispose();
             clientDataRef.current = clientData;
             
             setConfig(config);
             setNumSamples(clientData.numSamples);
             setCurrentRound(experiment.currentRound);
             setDistribution(clientData.distribution);
+
+            setCurrentEpoch(0);
+            setLoss(null);
+            setAccuracy(null);
+
             setStatus('ready');
 
             console.log(`Client ${id} initialized successfully!`);
@@ -53,69 +95,40 @@ function ClientPage() {
         } catch (error) {
             setError(error.message);
             setStatus('error');
+        } finally {
+            busyRef.current = false;
         }
 
     }
 
-    const onEpochEnd = (epoch, logs) => {
-        setCurrentEpoch(epoch + 1);
-        setLoss(logs.loss);
-        setAccuracy(logs.acc ?? logs.accuracy);
-    }
+    const startTraining = async () => {
 
-    const trainAndSubmit = async () => {
+        if(busyRef.current){
+            return;
+        }
+
+        if(!clientDataRef.current || !config){
+            setError('Client is not initialized!');
+            setStatus('error');
+            return;
+        }
+
+        busyRef.current = true;
+
         try {
 
-            if(!clientDataRef.current || !config){ 
-                throw new Error('Client is not initialized!');
-            }
+             setIsRunning(true);
+             setError(null);
 
-            const globalModel = await getGlobalModel();
-            const { globalWeights, currentRound: round } = globalModel;
+             await runTrainingLoop(id, clientDataRef.current, config, callbacks);
 
-            setCurrentRound(round);
-
-            setStatus('training');
-
-            const result = await trainLocalModel(globalWeights, clientDataRef.current, config, onEpochEnd);
-
-            const update = {
-                clientId: id,
-                round: round,
-                weights: result.weights,
-                numSamples: result.numSamples,
-                trainingTime: result.trainingTime,
-                trainingHistory: result.trainingHistory
-
-            }
-
-            await submitClientUpdate(update);
-
-            setStatus('submitted');
-
-
+    
         } catch (error) {
             setError(error.message);
             setStatus('error');
-        }
-    }
-
-    const checkNextRound = async () => {
-        try {
-            const experiment = await getExperimentStatus();
-            if(experiment.status === 'completed') {
-                setCurrentRound(experiment.currentRound);
-                setStatus('completed');
-                return;
-            }
-            if(experiment.currentRound > currentRound) {
-                setCurrentRound(experiment.currentRound);
-                setStatus('ready');
-            }
-        }
-        catch (error) {
-            setError(error.message);
-            setStatus('error');
+        } finally {
+            setIsRunning(false);
+            busyRef.current = false;
         }
     }
 
@@ -129,77 +142,20 @@ function ClientPage() {
         <p>Status: {status}</p>
         <p>Current round: {currentRound}</p>
         <p>Number of samples: {numSamples}</p>
+        <p>Epoch: {currentEpoch}</p>
+        <p>Loss: {loss}</p>
+        <p>Accuracy: {accuracy}</p>
 
         <h2>Actions</h2>
 
-        <button
-            onClick={initializeClient}
-            disabled={!['idle', 'error'].includes(status)}
-        >
+        <button onClick={initializeClient} disabled={isRunning || status === "initializing"}>
             Initialize Client
         </button>
 
-        <button
-            onClick={trainAndSubmit}
-            disabled={status !== 'ready'}
-        >
-            Train and Submit Update
+        <button onClick={startTraining} disabled={isRunning || !["ready", "stopped"].includes(status)}>
+            Start Training
         </button>
-
-        <button
-            onClick={checkNextRound}
-            disabled={status !== 'submitted'}
-        >
-            Check for Next Round
-        </button>
-
-        {config && (
-            <div>
-                <h2>Experiment Configuration</h2>
-
-                <p>Scenario: {config.scenario}</p>
-                <p>Number of clients: {config.numberOfClients}</p>
-                <p>Total rounds: {config.totalRounds}</p>
-                <p>Local epochs: {config.localEpochs}</p>
-                <p>Batch size: {config.batchSize}</p>
-                <p>Learning rate: {config.learningRate}</p>
-                <p>Seed: {config.seed}</p>
-            </div>
-        )}
-
-        {distribution && (
-            <div>
-                <h2>Local Data Distribution</h2>
-
-                <pre>
-                    {JSON.stringify(distribution, null, 2)}
-                </pre>
-            </div>
-        )}
-
-        <h2>Training Progress</h2>
-
-        <p>Epoch: {currentEpoch} / {config?.localEpochs ?? 0}</p>
-        <p>Loss: {loss !== null ? loss.toFixed(4) : '-'}</p>
-        <p>
-            Accuracy: {
-                accuracy !== null
-                    ? `${(accuracy * 100).toFixed(2)}%`
-                    : '-'
-            }
-        </p>
-
-        {status === 'submitted' && (
-            <p style={{ color: 'green' }}>
-                Client update successfully submitted!
-            </p>
-        )}
-
-        {error && (
-            <p style={{ color: 'red' }}>
-                Error: {error}
-            </p>
-        )}
+ 
     </div>
 );
 }
