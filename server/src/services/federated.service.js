@@ -50,6 +50,10 @@ const validateExperimentConfig = (config) => {
     if(config.numberOfClients > NUM_TRAIN_ELEMENTS) {
         throw new Error(`Too many clients for the number of training samples! There are only ${NUM_TRAIN_ELEMENTS} training samples.`);
     }
+
+    if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 4294967292) {
+        throw new Error("Invalid seed");
+    }
 }
 
 let state = createTrainingState(); 
@@ -73,7 +77,7 @@ export const initializeExperiment = async (config) => {
     }
 
     await initializeTestDataset();
-    const model = createCNN(tf);
+    const model = createCNN(tf, config.seed);
 
     try {
         const weights = serializeWeights(model);

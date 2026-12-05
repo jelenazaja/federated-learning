@@ -19,7 +19,7 @@ export const evaluateGlobalModel = ( globalWeights, config ) => {
         throw new Error("Test dataset not initialized.");
     }
 
-    const model = createCNN(tf);
+    const model = createCNN(tf, config.seed);
     const optimizer = tf.train.sgd(config.learningRate);
 
     let evaluationResults = null;

@@ -15,7 +15,7 @@ import {
     HIDDEN_UNITS
 } from '../config/training.config.js';
 
-export const createCNN = (tf) => {
+export const createCNN = (tf, seed = 101) => {
     
     const model = tf.sequential();
 
@@ -25,7 +25,9 @@ export const createCNN = (tf) => {
             filters: CONV1_FILTERS, 
             activation: 'relu', 
             strides: CONV_STRIDES, 
-            padding: PADDING
+            padding: PADDING,
+            kernelInitializer: tf.initializers.glorotUniform({ seed }),
+            biasInitializer: tf.initializers.zeros()
         }));
     
         model.add(tf.layers.maxPooling2d({ poolSize: [POOL_SIZE, POOL_SIZE], strides: POOL_STRIDES, padding: PADDING} ));
@@ -35,16 +37,18 @@ export const createCNN = (tf) => {
             filters: CONV2_FILTERS, 
             activation: 'relu', 
             strides: CONV_STRIDES, 
-            padding: PADDING 
+            padding: PADDING,
+            kernelInitializer: tf.initializers.glorotUniform({ seed: seed + 1 }),
+            biasInitializer: tf.initializers.zeros()
         }));
     
         model.add(tf.layers.maxPooling2d({ poolSize: [POOL_SIZE, POOL_SIZE], strides: POOL_STRIDES, padding: PADDING }));
     
         model.add(tf.layers.flatten());
     
-        model.add(tf.layers.dense({units: HIDDEN_UNITS, activation: 'relu'}));
+        model.add(tf.layers.dense({units: HIDDEN_UNITS, activation: 'relu', kernelInitializer: tf.initializers.glorotUniform({ seed: seed + 2 }), biasInitializer: tf.initializers.zeros()}));
     
-        model.add(tf.layers.dense({units: NUM_CLASSES, activation: 'softmax'}));
+        model.add(tf.layers.dense({units: NUM_CLASSES, activation: 'softmax', kernelInitializer: tf.initializers.glorotUniform({ seed: seed + 3 }), biasInitializer: tf.initializers.zeros()}));
     
         return model;
 
