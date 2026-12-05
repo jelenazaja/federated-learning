@@ -6,6 +6,7 @@ import { createCNN } from "../../../shared/ml/model.js";
 import { SHARDS_PER_CLIENT } from "../../../shared/config/partition.config.js";
 import { NUM_TRAIN_ELEMENTS } from "../../../shared/config/mnist.config.js";
 import { fedAvg } from "./aggregation.service.js"; 
+import { initializeTestDataset, evaluateGlobalModel } from "./evaulation.service.js";
 
 
 const validateExperimentConfig = (config) => { 
@@ -42,7 +43,7 @@ const validateExperimentConfig = (config) => {
         throw new Error("Invalid seed! Must be a non-negative integer.");
     }
 
-    if(config.scenario === 'non-iid'||config.numberOfClients * SHARDS_PER_CLIENT > NUM_TRAIN_ELEMENTS) {
+    if(config.scenario === 'non-iid' && config.numberOfClients * SHARDS_PER_CLIENT > NUM_TRAIN_ELEMENTS) {
         throw new Error(`Too many clients for the number of training samples! Each client requires ${SHARDS_PER_CLIENT} shards, but there are only ${NUM_TRAIN_ELEMENTS} training samples.`);
     }
 
@@ -53,40 +54,47 @@ const validateExperimentConfig = (config) => {
 
 let state = createTrainingState(); 
 
-export const initializeExperiment = (config) => {
+export const initializeExperiment = async (config) => {
     
-    if(state && ['initialized', 'running'].includes(state.status)) {
+    if(state && ['initialized', 'initializing', 'running', 'aggregating', 'running'].includes(state.status)) {
         throw new Error("An active experiment already exists!");
     }
 
     validateExperimentConfig(config);
 
-    const newState = {
-        status: 'idle',
+    state = {
+        status: 'initializing',
         currentRound: 0,
         globalWeights: null,
-        config: {},
+        config: {...config},
+        initialEvaluation: null,
         clientUpdates: new Map(),
         history: []
     }
 
+    await initializeTestDataset();
     const model = createCNN(tf);
 
     try {
         const weights = serializeWeights(model);
-        newState.globalWeights = weights;
-        newState.config = {...config};
-        newState.status = 'initialized';
+        state.globalWeights = weights;
+        const initialEvaluation = evaluateGlobalModel(weights, config);
+        state.initialEvaluation = initialEvaluation;
+
+        state.status = 'initialized';
+        
+    } catch (error) {
+        state.status = 'failed';
+        throw error;
     } finally {
         model.dispose();
     }
 
-    state = newState;
-
     return {
         status: state.status,
         currentRound: state.currentRound,
-        config: state.config
+        config: state.config,
+        initialEvaluation: state.initialEvaluation
     }
 
 }
@@ -116,6 +124,7 @@ export const getExperimentStatus = () => {
         status: state.status,
         currentRound: state.currentRound,
         config: state.config,
+        initialEvaluation: state.initialEvaluation,
         receivedUpdates: state.clientUpdates.size,
         expectedUpdates: state.config?.numberOfClients ?? 0,
         submittedClientIds: Array.from(state.clientUpdates.keys()),
@@ -160,6 +169,8 @@ export const submitClientUpdate = (update) => {
         trainingHistory
     } = update;
 
+    console.log(`Received update from client ${clientId} for round ${round}.`);
+
     if(!state || !['initialized', 'running'].includes(state.status)) {
         throw new Error("Experiment is not active yet!");
     }
@@ -183,6 +194,10 @@ export const submitClientUpdate = (update) => {
     if(!validateWeights(weights, state.globalWeights)){
         throw new Error(`Invalid weights submitted by client ${clientId}`);
     } 
+
+    if (!Number.isFinite(trainingDuration) || trainingDuration < 0) {
+        throw new Error(`Invalid training duration for client ${clientId}`);
+    }
 
     state.clientUpdates.set(clientId, {
         clientId,
@@ -215,7 +230,7 @@ export const submitClientUpdate = (update) => {
 
 }
 
-export const aggregateRound = () => {
+export const aggregateRound =  () => {
 
     if(!state || !['initialized', 'running'].includes(state.status)) {
         throw new Error("Experiment is not initialized yet!");
@@ -225,37 +240,53 @@ export const aggregateRound = () => {
         throw new Error(`Not all client updates received for round ${state.currentRound}. Received: ${state.clientUpdates.size}, Expected: ${state.config.numberOfClients}`);
     }
     
-    const clientUpdatesArray = Array.from(state.clientUpdates.values());
-    const aggregatedWeights = fedAvg(clientUpdatesArray);
+    state.status = "aggregating";
 
-    if(!validateWeights(aggregatedWeights, state.globalWeights)) {
-        throw new Error("Aggregated weights are invalid");
-    }
-    
-    state.globalWeights = aggregatedWeights;
-    state.currentRound += 1;
-    
-    const roundSummary = {
-        round: state.currentRound - 1,
-        participatingClients: clientUpdatesArray.length,
-        totalSamples: clientUpdatesArray.reduce((sum, update) => sum + update.numSamples, 0),
-        averageTrainingDuration: clientUpdatesArray.reduce((sum, update) => sum + update.trainingDuration, 0) / clientUpdatesArray.length,
-        clients: clientUpdatesArray.map(update => ({
-            clientId: update.clientId,
-            numSamples: update.numSamples,
-            trainingDuration: update.trainingDuration,
-            trainingHistory: update.trainingHistory
-        }))
-    }
+    try {
 
-    state.history.push(roundSummary);
-    
-    state.clientUpdates.clear();
+        const clientUpdatesArray = Array.from(state.clientUpdates.values());
+        const aggregatedWeights = fedAvg(clientUpdatesArray);
 
-    if(state.currentRound >= state.config.totalRounds) {
-        state.status = 'completed';
-    } else {
-        state.status = 'running';
+        if(!validateWeights(aggregatedWeights, state.globalWeights)) {
+            throw new Error("Aggregated weights are invalid");
+        }
+
+        const evaulation =  evaluateGlobalModel(aggregatedWeights, state.config);
+        
+        state.globalWeights = aggregatedWeights;
+        state.currentRound += 1;
+    
+        const roundSummary = {
+            round: state.currentRound,
+            participatingClients: clientUpdatesArray.length,
+            totalSamples: clientUpdatesArray.reduce((sum, update) => sum + update.numSamples, 0),
+
+            globalLoss: evaulation.loss,
+            globalAccuracy: evaulation.accuracy,
+            evaluationDuration: evaulation.evaluationDuration,
+
+            averageTrainingDuration: clientUpdatesArray.reduce((sum, update) => sum + update.trainingDuration, 0) / clientUpdatesArray.length,
+            clients: clientUpdatesArray.map(update => ({
+                clientId: update.clientId,
+                numSamples: update.numSamples,
+                trainingDuration: update.trainingDuration,
+                trainingHistory: update.trainingHistory
+            }))
+        }
+
+        state.history.push(roundSummary);
+        
+        state.clientUpdates.clear();
+
+        if(state.currentRound >= state.config.totalRounds) {
+            state.status = 'completed';
+        } else {
+            state.status = 'running';
+        }
+
+    } catch (error) {
+        state.status = 'failed';
+        throw error;
     }
 
 }

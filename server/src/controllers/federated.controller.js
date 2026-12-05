@@ -1,9 +1,9 @@
 import { initializeExperiment, getGlobalModel, getExperimentStatus, submitClientUpdate } from '../services/federated.service.js';
 
-export const initialize = (req, res) => {
+export const initialize = async (req, res) => {
     try {
         const config = req.body;
-        const experiment = initializeExperiment(config);
+        const experiment = await initializeExperiment(config);
         return res.status(201).json(experiment);
     } catch (error) {
         return res.status(400).json({ error: error.message });

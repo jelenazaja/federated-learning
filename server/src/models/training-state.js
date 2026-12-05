@@ -5,6 +5,7 @@ export const createTrainingState = () => {
         currentRound: 0,
         globalWeights: null,
         config: null,
+        initialEvaluation: null,
         clientUpdates: new Map(),
         history: []
 

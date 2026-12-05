@@ -69,11 +69,11 @@ function ClientPage() {
 
             const config = experiment.config;
 
-            if(!Number.isInteger(id) || id < 1 || id >= config.numberOfClients){ 
+            if(!Number.isInteger(id) || id < 1 || id > config.numberOfClients){ 
                 throw new Error('Invalid client ID');
             }
 
-            const clientData = await prepareClientData(id, config);
+            const clientData = await prepareClientData(id - 1, config);
 
             clientDataRef.current?.xs.dispose();
             clientDataRef.current?.labels.dispose();
@@ -94,6 +94,7 @@ function ClientPage() {
             
         } catch (error) {
             setError(error.message);
+            console.error(`Error initializing client ${id}:`, error);
             setStatus('error');
         } finally {
             busyRef.current = false;
@@ -120,7 +121,7 @@ function ClientPage() {
              setIsRunning(true);
              setError(null);
 
-             await runTrainingLoop(id, clientDataRef.current, config, callbacks);
+             await runTrainingLoop(id - 1, clientDataRef.current, config, callbacks);
 
     
         } catch (error) {

@@ -9,6 +9,16 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
 
         const experimentStatus = await getExperimentStatus();
 
+        if (experimentStatus.status === 'aggregating' || experimentStatus.status === 'initializing') {
+            callbacks.onStatusChange('waiting');
+            await delay(POLLING_INTERVAL);
+            continue;
+        }
+
+        if (experimentStatus.status === 'failed') {
+            throw new Error( experimentStatus.error || 'Experiment failed.');
+        }
+
         if (experimentStatus.status === 'completed') {
             callbacks.onStatusChange?.('completed');
             return;
@@ -44,7 +54,7 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
             round: currentRound,
             numSamples: results.numSamples,
             weights: results.weights,          
-            trainingDuration: results.trainingTime,
+            trainingDuration: results.trainingDuration,
             trainingHistory: results.trainingHistory
         }
 
