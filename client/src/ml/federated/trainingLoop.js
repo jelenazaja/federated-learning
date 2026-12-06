@@ -55,7 +55,8 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
             numSamples: results.numSamples,
             weights: results.weights,          
             trainingDuration: results.trainingDuration,
-            trainingHistory: results.trainingHistory
+            trainingHistory: results.trainingHistory,
+            downloadBytes: globalModel.downloadBytes,
         }
 
         callbacks.onStatusChange?.('submitting');

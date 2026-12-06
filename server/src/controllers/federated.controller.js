@@ -31,7 +31,7 @@ export const status = (req, res) => {
 export const clientUpdate = (req, res) => {
     try {
         const update = req.body;
-        const result = submitClientUpdate(update);
+        const result = submitClientUpdate(update, req.bodyBytes);
         return res.status(200).json(result);
     } catch (error) {
         return res.status(400).json({ error: error.message });

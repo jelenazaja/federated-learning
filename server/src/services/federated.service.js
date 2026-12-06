@@ -7,6 +7,7 @@ import { SHARDS_PER_CLIENT } from "../../../shared/config/partition.config.js";
 import { NUM_TRAIN_ELEMENTS } from "../../../shared/config/mnist.config.js";
 import { fedAvg } from "./aggregation.service.js"; 
 import { initializeTestDataset, evaluateGlobalModel } from "./evaulation.service.js";
+import {calculateRoundCommunication } from '../../../shared/utils/communication.js';
 
 
 const validateExperimentConfig = (config) => { 
@@ -39,10 +40,6 @@ const validateExperimentConfig = (config) => {
         throw new Error("Invalid scenario! Must be either 'iid' or 'non-iid'.");
     }
 
-    if(!Number.isInteger(config.seed) || config.seed < 0) {
-        throw new Error("Invalid seed! Must be a non-negative integer.");
-    }
-
     if(config.scenario === 'non-iid' && config.numberOfClients * SHARDS_PER_CLIENT > NUM_TRAIN_ELEMENTS) {
         throw new Error(`Too many clients for the number of training samples! Each client requires ${SHARDS_PER_CLIENT} shards, but there are only ${NUM_TRAIN_ELEMENTS} training samples.`);
     }
@@ -60,7 +57,7 @@ let state = createTrainingState();
 
 export const initializeExperiment = async (config) => {
     
-    if(state && ['initialized', 'initializing', 'running', 'aggregating', 'running'].includes(state.status)) {
+    if(state && ['initialized', 'initializing', 'aggregating', 'running'].includes(state.status)) {
         throw new Error("An active experiment already exists!");
     }
 
@@ -72,6 +69,11 @@ export const initializeExperiment = async (config) => {
         globalWeights: null,
         config: {...config},
         initialEvaluation: null,
+        communication: {
+            uploadBytes: 0,
+            downloadBytes: 0,
+            totalBytes: 0
+        },
         clientUpdates: new Map(),
         history: []
     }
@@ -132,6 +134,7 @@ export const getExperimentStatus = () => {
         receivedUpdates: state.clientUpdates.size,
         expectedUpdates: state.config?.numberOfClients ?? 0,
         submittedClientIds: Array.from(state.clientUpdates.keys()),
+        communication: state.communication,
         history: state.history
     }
 }
@@ -162,7 +165,7 @@ export const validateNumSamples = (clientId, numSamples, config) => {
     return false;
 }
 
-export const submitClientUpdate = (update) => {
+export const submitClientUpdate = (update, uploadBytes) => {
 
     const {
         clientId,
@@ -170,7 +173,8 @@ export const submitClientUpdate = (update) => {
         numSamples,
         weights,
         trainingDuration,
-        trainingHistory
+        trainingHistory,
+        downloadBytes
     } = update;
 
     console.log(`Received update from client ${clientId} for round ${round}.`);
@@ -203,13 +207,23 @@ export const submitClientUpdate = (update) => {
         throw new Error(`Invalid training duration for client ${clientId}`);
     }
 
+    if(!Number.isInteger(downloadBytes) || downloadBytes < 0) {
+        throw new Error(`Invalid download bytes for client ${clientId}`);
+    }
+
+    if(!Number.isInteger(uploadBytes) || uploadBytes < 0) {
+        throw new Error(`Invalid upload bytes for client ${clientId}`);
+    }
+
     state.clientUpdates.set(clientId, {
         clientId,
         round,
         numSamples,
         weights,
         trainingDuration,
-        trainingHistory
+        trainingHistory, 
+        uploadBytes,
+        downloadBytes
     });
     state.status = 'running';
 
@@ -249,6 +263,7 @@ export const aggregateRound =  () => {
     try {
 
         const clientUpdatesArray = Array.from(state.clientUpdates.values());
+        const roundCommunication = calculateRoundCommunication(clientUpdatesArray);
         const aggregatedWeights = fedAvg(clientUpdatesArray);
 
         if(!validateWeights(aggregatedWeights, state.globalWeights)) {
@@ -259,7 +274,11 @@ export const aggregateRound =  () => {
         
         state.globalWeights = aggregatedWeights;
         state.currentRound += 1;
-    
+
+        state.communication.downloadBytes += roundCommunication.downloadBytes;
+        state.communication.uploadBytes += roundCommunication.uploadBytes;
+        state.communication.totalBytes += roundCommunication.totalBytes;
+
         const roundSummary = {
             round: state.currentRound,
             participatingClients: clientUpdatesArray.length,
@@ -269,12 +288,17 @@ export const aggregateRound =  () => {
             globalAccuracy: evaulation.accuracy,
             evaluationDuration: evaulation.evaluationDuration,
 
+            communication: roundCommunication,
+
             averageTrainingDuration: clientUpdatesArray.reduce((sum, update) => sum + update.trainingDuration, 0) / clientUpdatesArray.length,
             clients: clientUpdatesArray.map(update => ({
                 clientId: update.clientId,
                 numSamples: update.numSamples,
                 trainingDuration: update.trainingDuration,
-                trainingHistory: update.trainingHistory
+                trainingHistory: update.trainingHistory,
+
+                uploadBytes: update.uploadBytes,
+                downloadBytes: update.downloadBytes
             }))
         }
 
