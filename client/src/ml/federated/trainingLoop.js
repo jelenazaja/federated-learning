@@ -47,8 +47,10 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
         callbacks.onStatusChange?.('training');
         callbacks.onRoundChange?.(currentRound);
 
+
         const results = await trainLocalModel(globalWeights, clientData, config, callbacks.onEpochEnd);
 
+    
         const update = {
             clientId,
             round: currentRound,

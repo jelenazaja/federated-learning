@@ -56,3 +56,31 @@ export const validateWeights = (weights, currentGlobalWeights) => {
 
     return true;
 } 
+
+export const subtractWeights = (localWeights, globalWeights) => {
+
+    if(!validateWeights(localWeights, globalWeights)){
+        throw new Error("Invalid weight structure");
+    }
+
+    return localWeights.map((tensor, tensorIndex) => ({
+        shape: [...tensor.shape],
+        values: tensor.values.map((value, valueIndex) =>
+            value - globalWeights[tensorIndex].values[valueIndex]
+        )
+    }));
+};
+
+export const addWeights = (globalWeights, deltaWeights) => {
+
+    if(!validateWeights(deltaWeights, globalWeights)){
+        throw new Error("Invalid weight structure");
+    }
+
+     return globalWeights.map((tensor, tensorIndex) => ({
+        shape: [...tensor.shape],
+        values: tensor.values.map((value, valueIndex) =>
+            value + deltaWeights[tensorIndex].values[valueIndex]
+        )
+    }));
+};

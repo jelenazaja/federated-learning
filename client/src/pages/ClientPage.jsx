@@ -93,6 +93,7 @@ function ClientPage() {
             console.log(`Client ${id} initialized successfully!`);
             
         } catch (error) {
+            
             setError(error.message);
             console.error(`Error initializing client ${id}:`, error);
             setStatus('error');
@@ -146,6 +147,12 @@ function ClientPage() {
         <p>Epoch: {currentEpoch}</p>
         <p>Loss: {loss}</p>
         <p>Accuracy: {accuracy}</p>
+
+        {error && (
+            <p style={{ color: "red" }}>
+                Error: {error}
+            </p>
+        )}
 
         <h2>Actions</h2>
 
