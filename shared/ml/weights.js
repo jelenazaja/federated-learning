@@ -17,9 +17,19 @@ export const serializeWeights = (model) => {
 
 export const applyWeights = (tf, model, serializedWeights) => {
 
-    const tensors = serializedWeights.map((weight) => { return tf.tensor(weight.values, weight.shape, "float32") });
+   /*const tensors = serializedWeights.map((weight) => { return tf.tensor(weight.values, weight.shape, "float32") });
     model.setWeights(tensors);
-    tensors.forEach((tensor) => tensor.dispose());
+    tensors.forEach((tensor) => tensor.dispose());*/
+
+
+    tf.tidy(() => {
+
+        const tensors = serializedWeights.map((weight) =>
+            tf.tensor(weight.values, weight.shape, "float32")
+        );
+
+        model.setWeights(tensors);
+    });
 }
 
 export const validateWeights = (weights, currentGlobalWeights) => {

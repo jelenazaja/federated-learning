@@ -1,0 +1,26 @@
+.client-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.client-page section {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.client-page progress {
+    width: 100%;
+    height: 12px;
+}
+
+.client-page button {
+    margin-right: 12px;
+}
+
+.client-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
