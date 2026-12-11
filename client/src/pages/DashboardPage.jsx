@@ -6,6 +6,10 @@ import ExperimentStatus from "../components/dashboard/ExperimentStatus.jsx";
 import ClientLauncher from "../components/dashboard/ClientLauncher.jsx";
 import GlobalMetrics from "../components/dashboard/GlobalMetrics.jsx";
 import CommunicationMetrics from "../components/dashboard/CommunicationMetrics.jsx";
+import GlobalAccuracyChart from "../components/charts/GlobalAccuracyChart.jsx";
+import GlobalLossChart from "../components/charts/GlobalLossChart.jsx";
+import CommunicationChart from "../components/charts/CommunicationChart.jsx";
+import TrainingDurationChart from "../components/charts/TrainingDurationChart.jsx";
 
 function DashboardPage() {
 
@@ -70,6 +74,18 @@ function DashboardPage() {
 
             {error && (<p role="alert">{error}</p>)}
             {initializationError && (<p role="alert">{initializationError}</p>)}
+
+            <section className="dashboard-charts">
+
+                <GlobalAccuracyChart experiment={experiment} />
+
+                <GlobalLossChart experiment={experiment} />
+
+                <CommunicationChart experiment={experiment} />
+
+                <TrainingDurationChart experiment={experiment} />
+
+            </section>
 
         </main>
     );
