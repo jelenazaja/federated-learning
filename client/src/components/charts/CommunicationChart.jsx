@@ -20,7 +20,7 @@ function CommunicationChart({ experiment }) {
     }
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Communication Costs per Round</h2>
 
@@ -28,7 +28,7 @@ function CommunicationChart({ experiment }) {
             
                 <BarChart data={data}>
 
-                    <CartesianGrid strokeDasharray="3 3" />
+                   <CartesianGrid strokeDasharray="3 3" />
 
                     <XAxis
                         dataKey="round"

@@ -18,7 +18,7 @@ function GlobalLossChart({ experiment }) {
     }
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Global Model Loss</h2>
 

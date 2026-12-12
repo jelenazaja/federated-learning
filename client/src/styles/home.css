@@ -1,0 +1,20 @@
+.hero {
+    padding: 64px 24px;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    letter-spacing: -1px;
+}
+
+.hero p {
+    max-width: 700px;
+    margin: 0 auto 32px;
+    color: var(--color-text-secondary);
+    font-size: 18px;
+}
+
+.home-page > section {
+    margin-bottom: 24px;
+}

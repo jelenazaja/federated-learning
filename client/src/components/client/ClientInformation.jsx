@@ -1,7 +1,7 @@
 function ClientInformation({ clientId, config, numSamples, status }) {
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Client Information</h2>
 

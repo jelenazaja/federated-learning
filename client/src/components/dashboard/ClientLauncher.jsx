@@ -23,15 +23,18 @@ function ClientLauncher({ experiment }) {
     const clientIds = Array.from( { length: numberOfClients }, (_, index) => index);
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Federated Clients</h2>
 
-            {clientIds.map((clientId) => (
-                <button key={clientId} type="button" onClick={() => openClient(clientId + 1)}>
-                    Open Client {clientId + 1}
-                </button>
-            ))}
+            <div className="button-group">
+                {clientIds.map((clientId) => (
+                    
+                        <button className="button button-primary" key={clientId} type="button" onClick={() => openClient(clientId + 1)}>
+                            Open Client {clientId + 1}
+                        </button>
+                ))}
+            </div>
 
         </section>
     );

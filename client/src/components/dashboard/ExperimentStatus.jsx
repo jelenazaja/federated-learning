@@ -15,12 +15,17 @@ function ExperimentStatus({ experiment }) {
     const progress = (currentRound / config.totalRounds) * 100;
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Experiment Status</h2>
 
-            <p> <strong>Status:</strong> {status} </p>
-
+            <p> 
+                <strong>Status:</strong>
+                <span className={`status-badge status-${status}`}>
+                {status}
+            </span>
+            </p>
+            
             <p>
                 <strong>Data distribution:</strong> {config.scenario.toUpperCase()}
             </p>

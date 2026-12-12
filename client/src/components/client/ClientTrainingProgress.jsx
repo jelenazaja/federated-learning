@@ -22,7 +22,7 @@ function ClientTrainingProgress({ status, config, currentRound, currentEpoch }) 
     const epochProgress = (currentEpoch / config.epochsPerRound) * 100;
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Training Progress</h2>
 

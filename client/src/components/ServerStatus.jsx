@@ -31,12 +31,14 @@ function ServerStatus() {
     }
 
     return(
-        <>
+        <>  
+        <section className="card">
             <div>
                 <h1>Status servera</h1>
                 <p>Status: {health.status}</p>
                 <p>Service: {health.service}</p>
             </div>
+        </section>
         </>
     );
 }

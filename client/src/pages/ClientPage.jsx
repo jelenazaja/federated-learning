@@ -8,6 +8,8 @@ import ClientTrainingProgress from "../components/client/ClientTrainingProgress.
 import ClientMetrics from  "../components/client/ClientMetrics.jsx";
 import ClientControls from "../components/client/ClientControls.jsx";
 
+import "../styles/client.css";
+
 function ClientPage() {
     const { clientId } = useParams();
     const id = Number(clientId);
@@ -30,42 +32,53 @@ function ClientPage() {
 
 
    return (
-     <main className="client-page">
+     <main className="page-container client-page">
 
-            <h1>Federated Client {id}</h1>
+             <header className="page-header">
+                <h1>Federated Client {id}</h1>
+            </header>
 
-            <ClientInformation
-                clientId={id}
-                config={config}
-                numSamples={numSamples}
-                status={status}
-            />
+            <div className="client-grid">
 
-            <ClientControls
-                status={status}
-                isRunning={isRunning}
-                onInitialize={initializeClient}
-                onStartTraining={startTraining}
-            />
+                <ClientInformation
+                    clientId={id}
+                    config={config}
+                    numSamples={numSamples}
+                    status={status}
+                />
 
-            <ClientDataDistribution
-                distribution={distribution}
-            />
+                <ClientControls
+                    status={status}
+                    isRunning={isRunning}
+                    onInitialize={initializeClient}
+                    onStartTraining={startTraining}
+                />
 
-            <ClientTrainingProgress
-                status={status}
-                config={config}
-                currentRound={currentRound}
-                currentEpoch={currentEpoch}
-            />
 
-            <ClientMetrics
-                loss={loss}
-                accuracy={accuracy}
-                currentEpoch={currentEpoch}
-            />
+                <ClientTrainingProgress
+                    status={status}
+                    config={config}
+                    currentRound={currentRound}
+                    currentEpoch={currentEpoch}
+                />
 
-            {error && ( <p role="alert">{error}</p> )}
+                <ClientMetrics
+                    loss={loss}
+                    accuracy={accuracy}
+                    currentEpoch={currentEpoch}
+                />
+
+            </div>
+
+             <ClientDataDistribution
+                    distribution={distribution}
+                />
+
+            {error && (
+                <div className="error-message" role="alert">
+                    {error}
+                </div>
+            )}
 
         </main>
     );

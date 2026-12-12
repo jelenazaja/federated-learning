@@ -22,7 +22,7 @@ function ClientDataDistribution({ distribution }) {
     );
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Local Data Distribution</h2>
 

@@ -7,14 +7,15 @@ function ClientControls({ status, isRunning, onInitialize, onStartTraining }) {
      const canStart = status === "ready" && !isRunning;
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Client Controls</h2>
 
-            <button onClick={onInitialize} disabled={!canInitialize} > Initialize Client </button>
-
-            <button onClick={onStartTraining} disabled={!canStart} > Start Training </button>
-
+            <div className="button-group-vertical">
+                <button className="button button-primary" onClick={onInitialize} disabled={!canInitialize} > Initialize Client </button>
+                <button className="button button-primary" onClick={onStartTraining} disabled={!canStart} > Start Training </button>
+            </div>
+            
         </section>
     );
 }

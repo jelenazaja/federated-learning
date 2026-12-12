@@ -19,7 +19,7 @@ function GlobalAccuracyChart({ experiment }) {
     }
 
     return (
-        <section>
+        <section className="card">
             <h2>Global Model Accuracy</h2>
 
             <ResponsiveContainer width="100%" height={300}>
@@ -39,12 +39,11 @@ function GlobalAccuracyChart({ experiment }) {
 
                     <Tooltip />
 
-                    <Line
-                        type="linear"
-                        dataKey="accuracy"
-                        name="Global accuracy"
-                        stroke="#6366f1"
-                        strokeWidth={2}
+                   <Line
+                    dataKey="accuracy"
+                    stroke="#4f46e5"
+                    strokeWidth={2}
+                    isAnimationActive={false}
                     />
 
                 </LineChart>

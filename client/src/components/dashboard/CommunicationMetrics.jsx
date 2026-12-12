@@ -17,19 +17,19 @@ function CommunicationMetrics({ experiment }) {
     const lastRoundCommunication = lastRound?.communication ?? null;
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Communication Costs</h2>
 
-            <div>
+            <div className="metric-item">
                 <p>Upload: {bytesToMiB(uploadBytes).toFixed(2)} MiB</p>
             </div>
 
-            <div>
+            <div className="metric-item">
                 <p>Download: {bytesToMiB(downloadBytes).toFixed(2)} MiB</p>
             </div>
 
-            <div>
+            <div className="metric-item">
                 <p>Total: {bytesToMiB(totalBytes).toFixed(2)} MiB</p>
             </div>
 

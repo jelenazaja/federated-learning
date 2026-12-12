@@ -13,26 +13,30 @@ function GlobalMetrics({ experiment }) {
     const evaluationDuration = lastRound?.evaluationDuration ?? experiment.initialEvaluation.evaluationDuration;
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Global Model Performance</h2>
 
-            <div>
-                <p> Global accuracy: {(globalAccuracy * 100).toFixed(2)}%</p>
+            <div className="metric-item">
+                <span className="metric-label"> Global accuracy </span>
+                <span className="metric-value"> {(globalAccuracy * 100).toFixed(2)}% </span> 
             </div>
 
-            <div>
-                <p> Global loss: {globalLoss.toFixed(4)}</p>
+            <div className="metric-item">
+                <span className="metric-label"> Global loss </span>
+                <span className="metric-value"> {globalLoss.toFixed(4)} </span>
             </div>
 
-            <div>
-                <p> Evaluation duration: {evaluationDuration.toFixed(2)} seconds</p>
+            <div className="metric-item">
+                <span className="metric-label"> Evaluation duration </span>
+                <span className="metric-value"> {evaluationDuration.toFixed(2)} seconds </span>
             </div>
 
-            <div>
-                <p> Initial accuracy: {(experiment.initialEvaluation.accuracy * 100).toFixed(2)}%</p>
+            <div className="metric-item">
+                <span className="metric-label"> Initial accuracy </span>
+                <span className="metric-value"> {(experiment.initialEvaluation.accuracy * 100).toFixed(2)}%  </span>
             </div>
-
+            
         </section>
     );
 }

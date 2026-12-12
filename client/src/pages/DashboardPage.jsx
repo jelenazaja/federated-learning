@@ -6,10 +6,8 @@ import ExperimentStatus from "../components/dashboard/ExperimentStatus.jsx";
 import ClientLauncher from "../components/dashboard/ClientLauncher.jsx";
 import GlobalMetrics from "../components/dashboard/GlobalMetrics.jsx";
 import CommunicationMetrics from "../components/dashboard/CommunicationMetrics.jsx";
-import GlobalAccuracyChart from "../components/charts/GlobalAccuracyChart.jsx";
-import GlobalLossChart from "../components/charts/GlobalLossChart.jsx";
-import CommunicationChart from "../components/charts/CommunicationChart.jsx";
-import TrainingDurationChart from "../components/charts/TrainingDurationChart.jsx";
+
+import "../styles/dashboard.css";
 
 function DashboardPage() {
 
@@ -52,40 +50,49 @@ function DashboardPage() {
     const isExperimentActive = ["initializing", "running", "aggregating", "initialized"].includes(experiment?.status);
 
     return (
-        <main>
+        <main className="page-container dashboard-page">
 
-            <h1>Federated Learning Dashboard</h1>
+            <header className="page-header">
+                <h1>Experiment Dashboard</h1>
+                <p>
+                    Configure and monitor federated learning
+                    experiments.
+                </p>
+            </header>
 
-            <ExperimentForm onInitialize={handleInitializeExperiment}
-                disabled={ loading || isInitializing || isExperimentActive }
-            />
+            <div className="dashboard-grid">
 
-            {loading && (<p>Loading experiment...</p>)}
-            {isInitializing && (<p>Initializing experiment...</p>)}
+                <div className="dashboard-configuration">
 
-            <ExperimentStatus experiment={experiment} />
+                    <ExperimentForm onInitialize={handleInitializeExperiment}
+                        disabled={ loading || isInitializing || isExperimentActive }
+                    />
 
-            {isExperimentActive &&
-                experiment?.status !== "initializing" && (<ClientLauncher experiment={experiment} /> )
-            }
+                    {loading && (<p>Loading experiment...</p>)}
+                    {isInitializing && (<p>Initializing experiment...</p>)}
 
-            <GlobalMetrics experiment={experiment} />
-            <CommunicationMetrics experiment={experiment} />
+                    {isExperimentActive &&
+                        experiment?.status !== "initializing" && (<ClientLauncher experiment={experiment} /> )
+                    }
 
-            {error && (<p role="alert">{error}</p>)}
+                </div>
+
+                <div className="dashboard-monitoring">
+                
+                    <ExperimentStatus experiment={experiment} />
+                    <GlobalMetrics experiment={experiment} />
+                    <CommunicationMetrics experiment={experiment} />
+                
+                </div>
+
+            </div>
+
+            {error && (
+                <div className="error-message" role="alert">
+                    {error}
+                </div>
+            )}
             {initializationError && (<p role="alert">{initializationError}</p>)}
-
-            <section className="dashboard-charts">
-
-                <GlobalAccuracyChart experiment={experiment} />
-
-                <GlobalLossChart experiment={experiment} />
-
-                <CommunicationChart experiment={experiment} />
-
-                <TrainingDurationChart experiment={experiment} />
-
-            </section>
 
         </main>
     );

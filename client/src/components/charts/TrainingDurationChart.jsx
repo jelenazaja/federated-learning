@@ -19,7 +19,7 @@ function TrainingDurationChart({ experiment }) {
     }
 
     return (
-        <section>
+        <section className="card">
 
             <h2>Training and Evaluation Duration</h2>
 
