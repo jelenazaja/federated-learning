@@ -28,12 +28,6 @@ export const prepareClientData = async (clientId, config) => {
 
 export const trainLocalModel = async (globalWeights, clientData, config, onEpochEnd) => {
 
-    console.log("TensorFlow backend:", tf.getBackend());
-    console.log("Memory before training:", tf.memory());
-
-    console.log("XS disposed:", clientData.xs.isDisposed);
-    console.log("Labels disposed:", clientData.labels.isDisposed);
-
     const model = createModel(config.learningRate);
 
     try{
@@ -56,9 +50,5 @@ export const trainLocalModel = async (globalWeights, clientData, config, onEpoch
     }finally{
         model.optimizer.dispose();
         model.dispose();
-         console.log("Memory after disposal:", tf.memory());
-
-        console.log("XS disposed:", clientData.xs.isDisposed);
-        console.log("Labels disposed:", clientData.labels.isDisposed);
     }
 }

@@ -51,28 +51,28 @@ function ExperimentForm({ onInitialize, disabled }) {
                 </div>
 
                 <div className="form-group">
-                    <label htmlFor="totalRounds">Communitaion Rounds</label>
-                    <input type="number" id="totalRounds" name="totalRounds" min="1" step="1" value={config.totalRounds} onChange={handleChange} required />
+                    <label htmlFor="totalRounds">Communication Rounds</label>
+                    <input type="number" id="totalRounds" name="totalRounds" min="1" max="50" step="1" value={config.totalRounds} onChange={handleChange} required />
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="localEpochs">Local Epochs</label>
-                    <input type="number" id="localEpochs" name="localEpochs" min="1" step="1" value={config.localEpochs} onChange={handleChange} required />
+                    <input type="number" id="localEpochs" name="localEpochs" min="1" max="20" step="1" value={config.localEpochs} onChange={handleChange} required />
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="batchSize">Batch Size</label>
-                    <input type="number" id="batchSize" name="batchSize" min="1" step="1" value={config.batchSize} onChange={handleChange} required />
+                    <input type="number" id="batchSize" name="batchSize" min="1" max="512" step="1" value={config.batchSize} onChange={handleChange} required />
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="learningRate">Learning Rate</label>
-                    <input type="number" id="learningRate" name="learningRate" min="0.000001" step="any" value={config.learningRate} onChange={handleChange} required />
+                    <input type="number" id="learningRate" name="learningRate" min="0.000001" max="1" step="any" value={config.learningRate} onChange={handleChange} required />
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="seed">Seed</label>
-                    <input type="number" id="seed" name="seed" step="1" value={config.seed} onChange={handleChange} required />
+                    <input type="number" id="seed" name="seed" min="0" max="4294967292" step="1" value={config.seed} onChange={handleChange} required />
                 </div>
 
                 <button className="button button-primary" type="submit" disabled={disabled}>Initialize Experiment</button>

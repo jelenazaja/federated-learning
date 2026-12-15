@@ -51,12 +51,9 @@ test("Calculate round communication costs", () => {
     const result =
         calculateRoundCommunication(clientUpdates);
 
-    // Assert total upload
     assert.strictEqual(result.uploadBytes, 500);
 
-    // Assert total download
     assert.strictEqual(result.downloadBytes, 600);
 
-    // Assert total communication
     assert.strictEqual(result.totalBytes, 1100);
 });

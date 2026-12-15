@@ -6,11 +6,9 @@ import { applyWeights } from '../../../shared/ml/weights.js';
 let testData = null;
 
 export const initializeTestDataset = async () => {
-
-   if(testData !== null) {
-        return testData;
-   }
-   testData = await loadTestDataset();
+    if(testData === null) {
+        testData = await loadTestDataset();
+    }
 }
 
 export const evaluateGlobalModel = ( globalWeights, config ) => {

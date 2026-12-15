@@ -12,13 +12,10 @@ test("Same seed produces identical initial weights", async () => {
 
     try {
 
-        // Serialize weights of model A
         const weightsA = serializeWeights(modelA);
 
-        // Serialize weights of model B
         const weightsB = serializeWeights(modelB);
 
-        // Assert that weights are identical
         assert.deepEqual(weightsA, weightsB);
 
     } finally {
@@ -35,11 +32,9 @@ test("Different seeds produce different initial weights", async () => {
 
     try {
 
-        // Serialize both models
         const weightsA = serializeWeights(modelA);
         const weightsB = serializeWeights(modelB);
 
-        // Assert that weights are different
         assert.notDeepEqual(weightsA, weightsB);
 
     } finally {

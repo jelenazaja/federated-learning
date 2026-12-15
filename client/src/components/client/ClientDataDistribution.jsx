@@ -26,7 +26,6 @@ function ClientDataDistribution({ distribution }) {
 
             <h2>Local Data Distribution</h2>
 
-            {/* Bar chart */}
             <ResponsiveContainer width="100%" height={300}>
 
                 <BarChart data={chartData}>

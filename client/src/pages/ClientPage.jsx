@@ -35,7 +35,7 @@ function ClientPage() {
      <main className="page-container client-page">
 
              <header className="page-header">
-                <h1>Federated Client {id}</h1>
+                <h1>Client {id}</h1>
             </header>
 
             <div className="client-grid">

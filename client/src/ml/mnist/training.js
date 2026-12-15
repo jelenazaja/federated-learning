@@ -15,10 +15,6 @@ export const trainModel =  async (model, xs, labels, options = {}) => {
         shuffle: true,
         callbacks: {
             onEpochEnd: async (epoch, logs) => {
-                console.log("Epoch: ", epoch + 1);
-                console.log("Loss: ", logs.loss);
-                console.log("Accuracy: ", logs.acc ?? logs.accuracy);
-
                 if(onEpochEnd){
                     await onEpochEnd(epoch, logs);
                 }

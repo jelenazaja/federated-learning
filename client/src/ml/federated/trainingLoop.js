@@ -64,8 +64,6 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
         callbacks.onStatusChange?.('submitting');
         const response = await submitClientUpdate(update);
 
-        console.log("Client update submitted:", response);
-
         if(response.status === 'completed'){
             callbacks.onStatusChange?.('completed');
             return;

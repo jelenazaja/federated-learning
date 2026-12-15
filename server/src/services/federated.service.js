@@ -177,8 +177,6 @@ export const submitClientUpdate = (update, uploadBytes) => {
         downloadBytes
     } = update;
 
-    console.log(`Received update from client ${clientId} for round ${round}.`);
-
     if(!state || !['initialized', 'running'].includes(state.status)) {
         throw new Error("Experiment is not active yet!");
     }

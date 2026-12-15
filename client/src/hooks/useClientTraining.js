@@ -22,7 +22,6 @@ export const useClientTraining = (id) => {
 
     const clientDataRef = useRef(null);
     const busyRef = useRef(false);
-    const abortControllerRef = useRef(null);
 
     const callbacks = {
         onStatusChange: (status) => {
@@ -57,8 +56,6 @@ export const useClientTraining = (id) => {
             setStatus('initializing');
             setError(null);
 
-            console.log(`Initializing client ${id}...`);
-
             const experiment = await getExperimentStatus();
 
             if(!['initialized', 'running'].includes(experiment.status)){
@@ -87,13 +84,10 @@ export const useClientTraining = (id) => {
             setAccuracy(null);
 
             setStatus('ready');
-
-            console.log(`Client ${id} initialized successfully!`);
             
         } catch (error) {
             
             setError(error.message);
-            console.error(`Error initializing client ${id}:`, error);
             setStatus('error');
         } finally {
             busyRef.current = false;
@@ -122,6 +116,10 @@ export const useClientTraining = (id) => {
 
              await runTrainingLoop(id - 1, clientDataRef.current, config, callbacks);
 
+             clientDataRef.current?.xs.dispose();
+             clientDataRef.current?.labels.dispose();
+             clientDataRef.current = null;
+
     
         } catch (error) {
             setError(error.message);
@@ -132,8 +130,6 @@ export const useClientTraining = (id) => {
         }
 
     };
-
-    // Move existing cleanup logic here
 
     return {
         status,
