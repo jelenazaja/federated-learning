@@ -14,7 +14,7 @@ function Navbar() {
                 <nav className="navbar-links">
                     <NavLink to="/">Home</NavLink>
                     <NavLink to="/dashboard">Dashboard</NavLink>
-                    <NavLink to="/experiments">Experiments</NavLink>
+                    <NavLink to="/results">Results</NavLink>
                 </nav> 
               </header>                
         </>

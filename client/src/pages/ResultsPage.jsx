@@ -8,7 +8,7 @@ import TrainingDurationChart from "../components/charts/TrainingDurationChart.js
 import { exportExperimentToJson } from "../utils/experimentExport.js";
 import "../styles/experiments.css";
 
-function ExperimentsPage() {
+function ResultsPage() {
 
     const { experiment, loading, error } = useExperimentStatus();
 
@@ -59,4 +59,4 @@ function ExperimentsPage() {
     );
 }
 
-export default ExperimentsPage;
+export default ResultsPage;
