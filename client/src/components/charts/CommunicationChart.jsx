@@ -24,7 +24,7 @@ function CommunicationChart({ experiment }) {
 
             <h2>Communication Costs per Round</h2>
 
-            < ResponsiveContainer width="100%" height={300}>
+            < ResponsiveContainer width="80%" height={250}>
             
                 <BarChart data={data}>
 

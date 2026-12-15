@@ -14,7 +14,7 @@
     --color-warning: #d97706;
     --color-error: #dc2626;
 
-    --border-radius: 12px;
+    --border-radius: 10px;
     --shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
@@ -28,21 +28,32 @@ body {
         BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: var(--color-background);
     color: var(--color-text);
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.4;
 }
 
 h1, h2, h3 {
     margin-top: 0;
+    margin-bottom: 10px;
 }
 
 h1 {
-    font-size: 30px;
+    font-size: 26px;
     font-weight: 700;
 }
 
 h2 {
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 600;
+}
+
+h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+p {
+    margin: 6px 0;
 }
 
 a {
@@ -54,40 +65,48 @@ button, input, select {
     font: inherit;
 }
 
+/* Page layout */
+
 .page-container {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 32px;
+    padding: 16px 24px;
 }
 
 .page-header {
-    margin-bottom: 32px;
+    margin-bottom: 16px;
 }
 
 .page-header p {
     color: var(--color-text-secondary);
 }
 
+/* Cards */
+
 .card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius);
     box-shadow: var(--shadow);
-    padding: 24px;
+    padding: 12px;
     min-width: 0;
 }
+
+/* Buttons */
 
 .button-group {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .button {
-    padding: 10px 20px;
-    border-radius: 8px;
+    padding: 7px 14px;
+    border-radius: 7px;
     border: 1px solid transparent;
+    font-size: 13px;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.2s ease;
@@ -113,26 +132,29 @@ button, input, select {
     cursor: not-allowed;
 }
 
+/* Forms */
+
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-bottom: 16px;
+    gap: 4px;
+    margin-bottom: 10px;
 }
 
 .form-group label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
 }
 
 .form-group input,
 .form-group select {
     width: 50%;
-    max-width: 280px;
-    padding: 10px 12px;
+    max-width: 240px;
+    padding: 6px 10px;
+    font-size: 13px;
     background: white;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 6px;
     color: var(--color-text);
 }
 
@@ -147,40 +169,46 @@ button, input, select {
     background: #f1f5f9;
 }
 
+/* Metrics */
+
 .metrics-grid {
     display: grid;
     grid-template-columns:
-        repeat(auto-fit, minmax(140px, 1fr));
-    gap: 16px;
+        repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
 }
 
 .metric-item {
-    padding: 16px;
+    padding: 10px 12px;
     background: #f8fafc;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 7px;
+    min-width: 0;
 }
 
 .metric-label {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--color-text-secondary);
 }
 
 .metric-value {
     display: block;
-    margin-top: 8px;
-    font-size: 26px;
+    margin-top: 4px;
+    font-size: 21px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
+
+/* Status badges */
 
 .status-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 12px;
+    padding: 3px 10px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     background: #f1f5f9;
     color: #64748b;
@@ -218,9 +246,11 @@ button, input, select {
     color: #991b1b;
 }
 
+/* Progress bar */
+
 progress {
     width: 100%;
-    height: 10px;
+    height: 7px;
     border: none;
     border-radius: 10px;
     overflow: hidden;
@@ -241,34 +271,55 @@ progress::-moz-progress-bar {
     background: var(--color-primary);
 }
 
+/* Error messages */
+
 .error-message {
-    padding: 12px 16px;
-    margin: 16px 0;
+    padding: 8px 12px;
+    margin: 10px 0;
     background: #fef2f2;
     border: 1px solid #fecaca;
     color: #991b1b;
-    border-radius: 8px;
-    font-size: 14px;
+    border-radius: 7px;
+    font-size: 13px;
 }
+
+/* Responsive layout */
 
 @media (max-width: 768px) {
     .page-container {
-        padding: 20px;
+        padding: 12px;
     }
 
     .page-header {
-        margin-bottom: 20px;
+        margin-bottom: 12px;
     }
 
     h1 {
-        font-size: 24px;
+        font-size: 22px;
+    }
+
+    h2 {
+        font-size: 16px;
     }
 
     .card {
-        padding: 16px;
+        padding: 12px;
     }
 
     .navbar {
-        padding: 12px 20px;
+        padding: 10px 16px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+    }
+
+    .metrics-grid {
+        gap: 8px;
+    }
+
+    .metric-value {
+        font-size: 18px;
     }
 }

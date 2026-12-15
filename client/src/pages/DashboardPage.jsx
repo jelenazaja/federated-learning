@@ -80,8 +80,11 @@ function DashboardPage() {
                 <div className="dashboard-monitoring">
                 
                     <ExperimentStatus experiment={experiment} />
-                    <GlobalMetrics experiment={experiment} />
-                    <CommunicationMetrics experiment={experiment} />
+
+                    <div className="dashboard-metrics-grid">
+                        <GlobalMetrics experiment={experiment} />
+                        <CommunicationMetrics experiment={experiment} />
+                    </div>
                 
                 </div>
 

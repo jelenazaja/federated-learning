@@ -1,4 +1,3 @@
-import ServerStatus from "../components/ServerStatus.jsx";
 import "../styles/home.css";
 import { Link } from "react-router-dom";
 
@@ -27,7 +26,6 @@ function HomePage() {
 
             </main>
         
-            <ServerStatus/>  
         </>
     );
 }

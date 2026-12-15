@@ -22,7 +22,7 @@ function GlobalAccuracyChart({ experiment }) {
         <section className="card">
             <h2>Global Model Accuracy</h2>
 
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="80%" height={250}>
                 <LineChart data={data}>
 
                     <CartesianGrid strokeDasharray="3 3" />

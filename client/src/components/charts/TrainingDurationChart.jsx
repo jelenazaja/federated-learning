@@ -23,7 +23,7 @@ function TrainingDurationChart({ experiment }) {
 
             <h2>Training and Evaluation Duration</h2>
 
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="80%" height={250}>
 
                 <BarChart data={data}>
 
