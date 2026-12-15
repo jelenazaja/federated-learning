@@ -1,4 +1,4 @@
-# Federirano učenje u web-pregledniku
+# Federirano strojno učenje u web-pregledniku
 
 ## Opis projekta
 
