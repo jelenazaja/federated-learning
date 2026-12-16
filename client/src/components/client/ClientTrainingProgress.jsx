@@ -16,11 +16,6 @@ function ClientTrainingProgress({ status, config, currentRound, currentEpoch }) 
         return null;
     }
 
-    const roundNumber = Math.min(currentRound + 1, config.totalRounds); 
-    const roundProgress = (currentRound / config.totalRounds) * 100;
-
-    const epochProgress = (currentEpoch / config.epochsPerRound) * 100;
-
     return (
         <section className="card">
 

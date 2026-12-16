@@ -14,7 +14,7 @@ function ClientMetrics({ loss, accuracy, currentEpoch }) {
             </p>
 
             <p>
-                <strong>Last completed epoch:</strong> {currentEpoch}
+                Last completed epoch: {currentEpoch}
             </p>
 
         </section>

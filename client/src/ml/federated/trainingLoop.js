@@ -21,6 +21,7 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
 
         if (experimentStatus.status === 'completed') {
             callbacks.onStatusChange?.('completed');
+            callbacks.onRoundChange?.(experimentStatus.currentRound);
             return;
         }
 
@@ -66,6 +67,7 @@ export const runTrainingLoop = async (clientId, clientData, config, callbacks) =
 
         if(response.status === 'completed'){
             callbacks.onStatusChange?.('completed');
+            callbacks.onRoundChange?.(experimentStatus.currentRound);
             return;
         }
         

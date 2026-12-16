@@ -21,7 +21,7 @@ function ResultsPage() {
     }
 
     if (!experiment || !experiment.initialEvaluation) {
-        return <p>No experiment available.</p>;
+        return <p>No results available.</p>;
     }
 
     return (
