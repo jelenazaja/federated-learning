@@ -51,7 +51,7 @@ Za treniranje i evaluaciju modela koristi se MNIST skup podataka koji sadrži sl
 Implementirana su dva načina particioniranja trening podataka:
 
 - **IID:** podaci se nasumično raspoređuju među klijentima, pri čemu svaki klijent ima približno jednaku distribuciju klasa.
-- **Non-IID:** podaci se sortiraju prema oznakama klasa, dijele na segmente (engl. shards).
+- **Non-IID:** podaci se sortiraju prema oznakama klasa i dijele na segmente (engl. shards) približno jednake veličine. Svakom klijentu nasumično se dodjeljuju dva segmenta.
 
 ## Arhitektura modela
 
@@ -63,7 +63,7 @@ Za klasifikaciju rukom pisanih znamenki koristi se konvolucijska neuronska mrež
 - Potpuno povezani skriveni sloj.
 - Izlazni sloj sa softmax aktivacijskom funkcijom.
 
-Za lokalno treniranje koristi se stohastički gradijentni spust (SGD), uz kategoričku unakrsnu entropiju (engl. categorical cross-entropy) kao funkciju gubitka.
+Za lokalno treniranje modela koristi se stohastički gradijentni spust (SGD), pri čemu se kao funkcija gubitka koristi categorical cross-entropy.
 
 ## Instalacija
 
@@ -121,7 +121,7 @@ Dostupnost poslužitelja moguće je provjeriti na adresi:
 4. Otvoriti stranice svih klijenata.
 5. Inicijalizirati lokalne podatke svakog klijenta.
 6. Pokrenuti lokalno treniranje na svim klijentima.
-7. Pratiti napredak komunikacijskih rundi na dashboardu.
+7. Pratiti napredak komunikacijskih rundi.
 8. Na stranici Experiments pregledati grafičke prikaze rezultata.
 9. Nakon završetka eksperimenta izvesti rezultate u JSON formatu.
 
